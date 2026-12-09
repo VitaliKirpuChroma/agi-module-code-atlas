@@ -1,0 +1,23 @@
+{
+  "manifest": 1,
+  "id": "code-atlas",
+  "name": "Code Atlas",
+  "version": "0.1.0",
+  "description": "Maps any code repository: a ranked repo map that fits an agent's token budget, symbol search, references, import graph and cycles, git hotspots, dead code, and an interactive galaxy of the code to explore and share.",
+  "author": "SINNON.NET",
+  "homepage": "https://github.com/VitaliKirpuChroma/agi-module-code-atlas",
+  "license": "MIT",
+  "run": ["python", "main.py"],
+  "needs": ["python"],
+  "ui": "/ui/",
+  "settings": [
+    {"key": "map_tokens", "label": "Repo map size (tokens)", "type": "number", "default": "2048", "help": "How many tokens get_repo_map uses when the agent does not say."},
+    {"key": "churn_days", "label": "Git history window (days)", "type": "number", "default": "365", "help": "How far back hotspots look in git history. 0 turns git off."},
+    {"key": "max_file_kb", "label": "Largest file to index (KB)", "type": "number", "default": "512", "help": "Bigger files (usually generated) are skipped."},
+    {"key": "ignore", "label": "Also ignore", "default": "", "help": "Extra patterns to skip, comma-separated, like docs/*, *.generated.ts. .gitignore, vendored and build folders are skipped already."}
+  ],
+  "events": [
+    {"type": "index_done", "about": "A repository was indexed (key: its folder; name: its name; text: the counts)."},
+    {"type": "cycles_found", "about": "Indexing found new import cycles (key: the repository folder; text: how many)."}
+  ]
+}
