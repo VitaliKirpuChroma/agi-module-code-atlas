@@ -64,6 +64,11 @@ class Atlas:
     def file(self, repo: dict, path: str) -> dict:
         rel = (path or "").strip().strip('"').replace("\\", "/")
         root = repo["root"].replace("\\", "/")
+        if Path(rel).is_absolute() and not rel.lower().startswith(root.lower() + "/"):
+            try:
+                rel = Path(rel).resolve().relative_to(Path(repo["root"]).resolve()).as_posix()
+            except (OSError, ValueError):
+                pass
         if rel.lower().startswith(root.lower() + "/"):
             rel = rel[len(root) + 1:]
         while rel.startswith("./"):
