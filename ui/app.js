@@ -171,7 +171,7 @@
         items = this.groupOrder.map((g) => ({ key: g.name, label: g.name, count: g.count, color: groupColor(g.index, this.isDark) }));
       }
       const shown = items.slice(0, 14);
-      this.legend.replaceChildren(...shown.map((it) => h('button', { class: this.groupOff.has(it.key) ? 'is-off' : '', title: 'Click to hide or show ' + it.label, onclick: () => { this.groupOff.has(it.key) ? this.groupOff.delete(it.key) : this.groupOff.add(it.key); this.renderLegend(); this.dirty = true; } }, h('i', { style: { background: it.color, color: it.color } }), it.label, h('span', { text: fmt(it.count) }))), items.length > 14 ? h('span', { class: 'k-muted', text: `+${items.length - 14} more` }) : null);
+      this.legend.replaceChildren(...shown.map((it) => h('button', { class: this.groupOff.has(it.key) ? 'is-off' : '', title: 'Click to hide or show ' + it.label, onclick: () => { this.groupOff.has(it.key) ? this.groupOff.delete(it.key) : this.groupOff.add(it.key); this.renderLegend(); this.dirty = true; } }, h('i', { style: { background: it.color, color: it.color } }), it.label, h('span', { text: fmt(it.count) }))), ...(items.length > 14 ? [h('span', { class: 'k-muted', text: `+${items.length - 14} more` })] : []));
     }
 
     hidden(i) { const n = this.graph.nodes[i]; return this.groupOff.size && this.groupOff.has(this.opts.color === 'lang' ? n.lang : n.g); }
@@ -640,7 +640,12 @@
         g.stamp = repo.indexed_at;
         S.galaxy.resize(); S.galaxy.load(g);
       } else S.galaxy.resize();
-      if (S.pending) { const p = S.pending; S.pending = null; const i = S.galaxy.byPath.get(p.path); if (p.cycle) S.galaxy.highlight(p.cycle); else if (i != null) { S.galaxy.flyTo(i); S.galaxy.choose(i); } }
+      if (S.pending) {
+        const p = S.pending; S.pending = null; const i = S.galaxy.byPath.get(p.path);
+        const go = () => { if (p.cycle) S.galaxy.highlight(p.cycle); else if (i != null) { S.galaxy.flyTo(i); S.galaxy.choose(i); } };
+        const settled = () => (S.galaxy.alpha > 0.01 ? setTimeout(settled, 250) : go());
+        p.settle ? settled() : go();
+      }
       return;
     }
     const spin = h('div', { class: 'k-empty' }, h('span', { class: 'k-spin' }));
@@ -720,5 +725,7 @@
         h('div', { class: 'k-card' }, h('h2', { text: 'Folders' }), kit.table(st.folders, [{ label: 'Folder', key: 'folder' }, { label: 'Files', key: 'files', num: true }, { label: 'Lines', render: (r) => fmt(r.lines), num: true }, { label: 'Share', render: (r) => kit.bar(r.lines, total) }]))));
   }
 
+  const deep = /^#galaxy@(.+)$/.exec(location.hash); // #galaxy@app/main.py opens the galaxy on that file once the layout settles
+  if (deep) { S.pending = { path: decodeURIComponent(deep[1]), settle: true }; history.replaceState(null, '', '#galaxy'); }
   loadRepos();
 })();
